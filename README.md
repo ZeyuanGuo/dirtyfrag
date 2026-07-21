@@ -32,7 +32,22 @@ This PoC is provided as accurate information following consultation with linux-d
 
 ## Cleanup
 
-⚠️  **Important:** After running this exploit, the page cache is contaminated. To clear the polluted page cache and ensure system stability, either run:
+On a normal interactive-shell exit (`exit` or `Ctrl-D`), the PoC now attempts to
+evict the cache for every target it may have modified and verifies the affected
+bytes and file metadata against snapshots captured before the first write. The
+RxRPC corruption stage runs in a short-lived child so its `/etc/passwd` mapping
+is released before restoration. A successful cleanup prints:
+
+```text
+dirtyfrag: page-cache restoration verified for <path>
+```
+
+If restoration cannot be verified, the PoC exits with status `7`. Do not reuse
+the test system in that state.
+
+⚠️  **Important:** Automatic restoration covers the normal exit path only. If
+the PoC or shell is terminated abnormally, or status `7` is returned, clear the
+polluted page cache by running:
 
 ```bash
 echo 3 > /proc/sys/vm/drop_caches
